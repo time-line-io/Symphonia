@@ -159,6 +159,10 @@ impl FormatReader for MpaReader<'_> {
 
     fn next_packet(&mut self) -> Result<Option<Packet>> {
         let (header, data) = loop {
+            if crate::trailer::is_apev2_header(&mut self.reader)? {
+                return Ok(None);
+            }
+
             // Read the next MPEG frame.
             let (header, data) = match read_mpeg_frame(&mut self.reader) {
                 Ok(frame) => frame,
